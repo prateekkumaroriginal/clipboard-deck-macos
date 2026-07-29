@@ -53,7 +53,8 @@ System Settings → Privacy & Security → Accessibility
 ```
 
 Without that permission, Clipboard Deck still copies the selected entry and
-plays the system alert sound so you can paste manually.
+shows an explanation with a shortcut to Accessibility settings so you can grant
+access or paste manually.
 
 ## Build on a Mac
 

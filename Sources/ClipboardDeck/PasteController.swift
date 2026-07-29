@@ -13,6 +13,16 @@ enum PasteController {
         _ = AXIsProcessTrustedWithOptions(options)
     }
 
+    static func openAccessibilitySettings() {
+        requestAccessibilityPermission()
+        guard let url = URL(
+            string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+        ) else {
+            return
+        }
+        NSWorkspace.shared.open(url)
+    }
+
     static func copy(_ text: String) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -28,11 +38,11 @@ enum PasteController {
         completion()
 
         guard let application else { return }
-        application.activate(options: [.activateIgnoringOtherApps])
         guard hasAccessibilityPermission else {
-            NSSound.beep()
+            presentAccessibilityPermissionAlert()
             return
         }
+        application.activate(options: [.activateIgnoringOtherApps])
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
             let source = CGEventSource(stateID: .hidSystemState)
@@ -51,6 +61,24 @@ enum PasteController {
             keyUp?.flags = .maskCommand
             keyDown?.post(tap: .cghidEventTap)
             keyUp?.post(tap: .cghidEventTap)
+        }
+    }
+
+    private static func presentAccessibilityPermissionAlert() {
+        NSApp.activate(ignoringOtherApps: true)
+
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = "Paste Permission Required"
+        alert.informativeText = """
+        The selected item was copied. To paste it automatically, allow \
+        Clipboard Deck to control your Mac in Accessibility settings.
+        """
+        alert.addButton(withTitle: "Open Accessibility Settings")
+        alert.addButton(withTitle: "Not Now")
+
+        if alert.runModal() == .alertFirstButtonReturn {
+            openAccessibilitySettings()
         }
     }
 }
