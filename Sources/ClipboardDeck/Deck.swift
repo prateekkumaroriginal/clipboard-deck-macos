@@ -68,6 +68,8 @@ final class Deck: ObservableObject {
     @Published private(set) var popupScale: CGFloat = 1
     /// Changes when keyboard navigation should scroll the selection into view.
     @Published private(set) var scrollTarget: String?
+    /// Identifies the current opening, so the list starts at the top each time.
+    @Published private(set) var openCount = 0
     @Published private(set) var accessibilityTrusted = PasteController.hasAccessibilityPermission
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
     @Published private(set) var loginItemError: String?
@@ -160,6 +162,8 @@ final class Deck: ObservableObject {
         hoveredRowID = nil
         query = ""
         selectedIndex = 0
+        scrollTarget = nil
+        openCount += 1
         screenSize = frame.size
         isOpen = true
         render()

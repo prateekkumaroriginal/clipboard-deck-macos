@@ -18,7 +18,6 @@ struct DeckRootView: View {
                     .place(layout.settings)
             } else {
                 PopupView(deck: deck)
-                    .scaleEffect(deck.popupScale)
                     .place(layout.popup)
             }
 
@@ -72,6 +71,8 @@ struct PopupView: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Palette.popup)
                 .shadow(color: .black.opacity(0.48), radius: 15, y: 12)
+                // Scale only the card: scaling the list shifts its scroll offset.
+                .scaleEffect(deck.popupScale)
         )
         .contentShape(Rectangle())
         .onTapGesture {}
@@ -228,6 +229,8 @@ struct HistoryList: View {
                 proxy.scrollTo(target)
             }
         }
+        // The panel is reused, so a new identity discards the old scroll offset.
+        .id(deck.openCount)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
